@@ -68,6 +68,14 @@ class TestRoCrate:
         ]
         assert {"@id": "annotation_output/d4e5f6_mask.tif"} in by_id["#split-validation"]["hasPart"]
 
+    def test_selection_is_in_the_graph_with_its_source_containers(self, set_folder):
+        _, by_id = _crate(set_folder)
+        assert {"@id": "#selection"} in _many(by_id["./"]["mentions"])
+        selection = by_id["#selection"]
+        assert selection["description"].startswith("Selection: images from omero:plate:2551")
+        assert _many(selection["isBasedOn"]) == [{"@id": "omero:plate:2551"}]
+        assert by_id["omero:plate:2551"]["@type"] == "Dataset"
+
     def test_excluded_and_pending_units_list_no_mask(self, set_folder):
         _, by_id = _crate(set_folder)
         assert not any("g7h8i9" in i or "j0k1l2" in i for i in by_id if i.endswith(".tif"))

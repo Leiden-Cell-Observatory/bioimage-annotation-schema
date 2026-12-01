@@ -130,6 +130,13 @@ classes:
         range: AnnotationClass
         multivalued: true
         inlined_as_list: true
+      selection:
+        description: >-
+          Which images were taken from the source data for annotation, and how - the
+          containers, the conditions on the experimental metadata, the numbers per split
+          and why.
+        range: Selection
+        inlined: true
       sampling:
         description: Which channels, planes and regions of the images were annotated.
         range: Sampling
@@ -509,6 +516,94 @@ classes:
         description: Patch size and number, if annotations cover patches.
         range: Patches
         inlined: true
+
+  Selection:
+    description: >-
+      Which images were taken from the source data for annotation, and how. The images
+      themselves are listed in the records; this says how they were chosen, so that the
+      selection can be judged and repeated (with the seed of the split).
+    close_mappings:
+      - mifa:annotation_coverage
+    attributes:
+      sources:
+        description: >-
+          Containers the images were drawn from - omero:<type>:<id> on the set's
+          omero_server (e.g. omero:plate:12, omero:dataset:5), or the http(s) URL of an
+          OME-Zarr plate, well or image.
+        multivalued: true
+      filters:
+        description: >-
+          Conditions on the experimental metadata (e.g. the key-value pairs of a well).
+          An image meets the filters when it meets all of them.
+        range: SelectionFilter
+        multivalued: true
+        inlined_as_list: true
+      filter_mode:
+        description: Whether images that meet the filters are taken (include) or left out (exclude).
+        range: FilterMode
+      strategy:
+        description: How images were chosen among those that passed the filters.
+        range: SelectionStrategy
+      counts:
+        description: Number of images drawn per split, for strategy 'random'.
+        range: SplitCounts
+        inlined: true
+      fractions:
+        description: Share of the images per split, for strategy 'all'.
+        range: SplitFractions
+        inlined: true
+      rationale:
+        description: >-
+          Why these images and conditions, e.g. 'all treatments, so that the model sees
+          every phenotype it has to segment'.
+
+  SelectionFilter:
+    description: One condition on the experimental metadata.
+    attributes:
+      key:
+        description: Metadata key, e.g. cell_line or treatment.
+        required: true
+      values:
+        description: Accepted values; the condition is met when the key has any of them.
+        required: true
+        multivalued: true
+      level:
+        description: What the metadata are attached to, e.g. 'well' or 'image'.
+
+  SplitCounts:
+    description: Number of images per split.
+    attributes:
+      training:
+        range: integer
+        minimum_value: 0
+        description: Images for training.
+      validation:
+        range: integer
+        minimum_value: 0
+        description: Images for validation.
+      test:
+        range: integer
+        minimum_value: 0
+        description: Images for test.
+
+  SplitFractions:
+    description: Share of the images per split, between 0 and 1.
+    attributes:
+      training:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: Share for training.
+      validation:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: Share for validation.
+      test:
+        range: float
+        minimum_value: 0
+        maximum_value: 1
+        description: Share for test.
 
   Patches:
     description: Present if annotations cover patches rather than whole planes.
@@ -972,6 +1067,26 @@ enums:
         description: A random draw of n.
       specific:
         description: The indices listed in values.
+
+  SelectionStrategy:
+    description: How images were chosen among those that passed the filters.
+    permissible_values:
+      random:
+        description: A given number per split, drawn at random.
+      all:
+        description: All of them, divided over the splits by fraction.
+      manual:
+        description: Chosen by a person.
+      existing:
+        description: Taken as found in an existing dataset, e.g. a published one.
+
+  FilterMode:
+    description: Whether images that meet the filters are taken or left out.
+    permissible_values:
+      include:
+        description: Take the images that meet the filters.
+      exclude:
+        description: Leave out the images that meet the filters.
 
   SplitStrategy:
     description: How annotations were assigned to splits.

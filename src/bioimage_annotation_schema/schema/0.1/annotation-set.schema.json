@@ -520,6 +520,17 @@
           "pattern": "^0\\.1\\.[0-9]+$",
           "type": "string"
         },
+        "selection": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Selection"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Which images were taken from the source data for annotation, and how - the containers, the conditions on the experimental metadata, the numbers per split and why."
+        },
         "sessions": {
           "description": "Annotation sessions, oldest first. Records refer to them by id.",
           "items": {
@@ -703,6 +714,15 @@
         "partial"
       ],
       "title": "Coverage",
+      "type": "string"
+    },
+    "FilterMode": {
+      "description": "Whether images that meet the filters are taken or left out.",
+      "enum": [
+        "include",
+        "exclude"
+      ],
+      "title": "FilterMode",
       "type": "string"
     },
     "Grant": {
@@ -1268,6 +1288,115 @@
       "title": "Sampling",
       "type": "object"
     },
+    "Selection": {
+      "additionalProperties": false,
+      "description": "Which images were taken from the source data for annotation, and how. The images themselves are listed in the records; this says how they were chosen, so that the selection can be judged and repeated (with the seed of the split).",
+      "properties": {
+        "counts": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SplitCounts"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Number of images drawn per split, for strategy 'random'."
+        },
+        "filter_mode": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FilterMode"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Whether images that meet the filters are taken (include) or left out (exclude)."
+        },
+        "filters": {
+          "description": "Conditions on the experimental metadata (e.g. the key-value pairs of a well). An image meets the filters when it meets all of them.",
+          "items": {
+            "$ref": "#/$defs/SelectionFilter"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "fractions": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SplitFractions"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Share of the images per split, for strategy 'all'."
+        },
+        "rationale": {
+          "description": "Why these images and conditions, e.g. 'all treatments, so that the model sees every phenotype it has to segment'.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sources": {
+          "description": "Containers the images were drawn from - omero:<type>:<id> on the set's omero_server (e.g. omero:plate:12, omero:dataset:5), or the http(s) URL of an OME-Zarr plate, well or image.",
+          "items": {
+            "type": "string"
+          },
+          "type": [
+            "array",
+            "null"
+          ]
+        },
+        "strategy": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SelectionStrategy"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "How images were chosen among those that passed the filters."
+        }
+      },
+      "title": "Selection",
+      "type": "object"
+    },
+    "SelectionFilter": {
+      "additionalProperties": false,
+      "description": "One condition on the experimental metadata.",
+      "properties": {
+        "key": {
+          "description": "Metadata key, e.g. cell_line or treatment.",
+          "type": "string"
+        },
+        "level": {
+          "description": "What the metadata are attached to, e.g. 'well' or 'image'.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": {
+          "description": "Accepted values; the condition is met when the key has any of them.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "values"
+      ],
+      "title": "SelectionFilter",
+      "type": "object"
+    },
     "SelectionMode": {
       "description": "How timepoints or z-slices were chosen.",
       "enum": [
@@ -1276,6 +1405,17 @@
         "specific"
       ],
       "title": "SelectionMode",
+      "type": "string"
+    },
+    "SelectionStrategy": {
+      "description": "How images were chosen among those that passed the filters.",
+      "enum": [
+        "random",
+        "all",
+        "manual",
+        "existing"
+      ],
+      "title": "SelectionStrategy",
       "type": "string"
     },
     "Session": {
@@ -1465,6 +1605,73 @@
         }
       },
       "title": "Split",
+      "type": "object"
+    },
+    "SplitCounts": {
+      "additionalProperties": false,
+      "description": "Number of images per split.",
+      "properties": {
+        "test": {
+          "description": "Images for test.",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "training": {
+          "description": "Images for training.",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        },
+        "validation": {
+          "description": "Images for validation.",
+          "minimum": 0,
+          "type": [
+            "integer",
+            "null"
+          ]
+        }
+      },
+      "title": "SplitCounts",
+      "type": "object"
+    },
+    "SplitFractions": {
+      "additionalProperties": false,
+      "description": "Share of the images per split, between 0 and 1.",
+      "properties": {
+        "test": {
+          "description": "Share for test.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "training": {
+          "description": "Share for training.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ]
+        },
+        "validation": {
+          "description": "Share for validation.",
+          "maximum": 1,
+          "minimum": 0,
+          "type": [
+            "number",
+            "null"
+          ]
+        }
+      },
+      "title": "SplitFractions",
       "type": "object"
     },
     "SplitName": {
@@ -1783,6 +1990,17 @@
       "description": "Version of this schema the document follows (semantic versioning).",
       "pattern": "^0\\.1\\.[0-9]+$",
       "type": "string"
+    },
+    "selection": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Selection"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "description": "Which images were taken from the source data for annotation, and how - the containers, the conditions on the experimental metadata, the numbers per split and why."
     },
     "sessions": {
       "description": "Annotation sessions, oldest first. Records refer to them by id.",

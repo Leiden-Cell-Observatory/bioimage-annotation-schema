@@ -135,6 +135,51 @@ def compose_split(annotation_set: AnnotationSet, records: Sequence[AnnotationRec
     return text + "."
 
 
+def _or(values: Sequence[str]) -> str:
+    values = [str(v) for v in values]
+    return values[0] if len(values) == 1 else ", ".join(values[:-1]) + f" or {values[-1]}"
+
+
+def _shares(shares: Any, number: str) -> str:
+    return ", ".join(
+        f"{number.format(v)} {name}"
+        for name in ("training", "validation", "test")
+        if (v := getattr(shares, name)) is not None
+    )
+
+
+def compose_selection(annotation_set: AnnotationSet) -> str | None:
+    """One sentence on how the images were selected from the source data, or None."""
+    sel = annotation_set.selection
+    if not sel:
+        return None
+    text = "Selection: images"
+    if sel.sources:
+        text += f" from {', '.join(sel.sources)}"
+    if sel.filters:
+        levels = {f.level for f in sel.filters}
+        where = f" {levels.pop()}s" if len(levels) == 1 and None not in levels else ""
+        conditions = " and ".join(f"{f.key} is {_or(f.values)}" for f in sel.filters)
+        verb = "excluding" if sel.filter_mode == "exclude" else "in"
+        text += f", {verb}{where or ' those'} where {conditions}"
+    how = {
+        "random": "drawn at random",
+        "all": "all of them, divided",
+        "manual": "chosen by hand",
+        "existing": "taken as found in an existing dataset",
+    }.get(sel.strategy or "", "")
+    if sel.strategy == "random" and sel.counts:
+        how += f" ({_shares(sel.counts, '{}')})"
+    elif sel.strategy == "all" and sel.fractions:
+        how += f" ({_shares(sel.fractions, '{:g}')})"
+    if how:
+        text += f"; {how}"
+    text += "."
+    if sel.rationale:
+        text += f" {sel.rationale.rstrip('.')}."
+    return text
+
+
 def compose_normalization(annotation_set: AnnotationSet) -> str | None:
     """One sentence on the intensity normalisation intended for model input."""
     norm = annotation_set.normalization
@@ -285,8 +330,16 @@ def to_mifa(
         file_metadata.append(models.FileLevelMetadata(**kwargs))
 
     optional = {
-        "annotation_coverage": meth.coverage_description
-        or (f"{meth.coverage} objects in the annotated regions" if meth.coverage else None),
+        "annotation_coverage": " ".join(
+            part
+            for part in (
+                meth.coverage_description
+                or (f"{meth.coverage} objects in the annotated regions." if meth.coverage else None),
+                compose_selection(annotation_set),
+            )
+            if part
+        )
+        or None,
         "annotation_confidence_level": meth.confidence_level,
         "authors": _authors(models, meth.annotators or annotation_set.authors),
     }

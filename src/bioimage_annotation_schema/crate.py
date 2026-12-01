@@ -29,6 +29,7 @@ from typing import Any, cast
 
 from .datamodel import AnnotationRecord, AnnotationSet, CodeMethod, Session
 from .io import RECORDS_FILE, SCHEMA_VERSION, SET_FILE
+from .mifa import compose_selection
 
 METADATA_FILE = "ro-crate-metadata.json"
 SPEC = "https://w3id.org/ro/crate/1.1"
@@ -67,9 +68,9 @@ def _local_id(kind: str, text: str) -> str:
 
 
 def _source_id(uri: str) -> str:
-    """The id of a source image: its URI if it is an OMERO or web address,
+    """The id of a source image or container: its URI if it is an OMERO or web address,
     otherwise a local id, so no local path enters the crate."""
-    if re.match(r"^omero:image:\d+$", uri) or re.match(r"^[a-z][a-z0-9+.-]*://", uri):
+    if re.match(r"^omero:[a-z]+:\d+$", uri) or re.match(r"^[a-z][a-z0-9+.-]*://", uri):
         return uri
     return f"#source-{_key(uri)}"
 
@@ -316,6 +317,18 @@ def build_ro_crate(
         for s in annotation_set.sessions or []
     ]
     mentions = list(actions)
+    if selection := compose_selection(annotation_set):
+        entity: Entity = {
+            "@id": "#selection",
+            "@type": "CreativeWork",
+            "name": "Selection",
+            "description": selection,
+        }
+        if sources := (annotation_set.selection.sources if annotation_set.selection else None):
+            entity["isBasedOn"] = [
+                graph.add({"@id": _source_id(s), "@type": "Dataset", "name": s}) for s in sources
+            ]
+        mentions.append(graph.add(entity))
     if by_split:
         for name, files in by_split.items():
             graph.add(

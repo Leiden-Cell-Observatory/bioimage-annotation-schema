@@ -1,8 +1,8 @@
 # Bioimage Annotation Schema
 
 An open schema for sets of image annotations made to train or evaluate AI models:
-what was annotated, from which images, how, by whom, how the annotations are split,
-and one record per annotation.
+what was annotated, which images were selected from the experiment and why, how, by
+whom, how the annotations are split, and one record per annotation.
 
 - **Source:** [`schema/bioimage_annotation_schema.yaml`](src/bioimage_annotation_schema/schema/bioimage_annotation_schema.yaml) (LinkML). Edit only this file.
 - **Generated:** JSON Schema in [`schema/0.1/`](src/bioimage_annotation_schema/schema/0.1/) and Pydantic models in
@@ -83,7 +83,7 @@ publication with a DOI) is refused with the names of the missing fields.
   enumeration, the sessions PROV activities. `citeAs` cites the set itself (BibTeX
   `@misc` from its authors, name, version and url); the study's papers are under
   `citation`. What Croissant has no property for
-  (methodology, sampling, split unit and rationale, normalisation) is written in words
+  (methodology, selection, sampling, split unit and rationale, normalisation) is written in words
   under the Croissant RAI properties and as data under this schema's own terms (`bas:`).
 - **bioimage.io** (`rdf.yaml`): name, description, authors, citations, licence, tags,
   version and source of a dataset description. The format has no fields for the rest, so

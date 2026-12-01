@@ -143,6 +143,15 @@ class TestCroissant:
         # tool-specific metadata, as a JSON literal
         assert doc["bas:extensions"]["@value"]["omero-annotate-ai"]["table_id"] == 1234
 
+    def test_selection_is_written_in_words_and_as_data(self, set_folder):
+        doc = _croissant(set_folder)
+        assert doc["rai:dataCollection"].startswith("Selection: images from omero:plate:2551")
+        selection = doc["bas:selection"]
+        assert selection["bas:strategy"] == "random"
+        assert selection["bas:sources"] == ["omero:plate:2551"]
+        assert [f["bas:key"] for f in selection["bas:filters"]] == ["cell_line", "treatment"]
+        assert selection["bas:counts"]["bas:training"] == 6
+
     def test_sessions_are_a_record_set_the_annotations_refer_to(self, set_folder):
         record_sets = _by_id(_croissant(set_folder)["recordSet"])
         sessions = record_sets["sessions"]
