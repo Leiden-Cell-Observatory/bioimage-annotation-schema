@@ -6,6 +6,11 @@ fixes descriptions or loosens constraints.
 
 ## 0.1.0 (unreleased)
 
+- `selection`: which images were taken from the source data and how - source
+  containers, filters on the experimental metadata (include or exclude), strategy,
+  numbers or fractions per split and the rationale. Written to MIFA
+  `annotation_coverage`, to Croissant as `rai:dataCollection` and `bas:selection`, and
+  to RO-Crate as a `#selection` entity based on the source containers.
 - First draft: `AnnotationSet` and `AnnotationRecord`, LinkML source with generated
   JSON Schema and Pydantic models, MIFA mappings, examples and tests.
 - Python library and `bas` command: read, write and validate set folders; export to

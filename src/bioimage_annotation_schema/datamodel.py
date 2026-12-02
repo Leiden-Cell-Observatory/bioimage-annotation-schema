@@ -292,6 +292,42 @@ class SelectionMode(str, Enum):
     """
 
 
+class SelectionStrategy(str, Enum):
+    """
+    How images were chosen among those that passed the filters.
+    """
+    random = "random"
+    """
+    A given number per split, drawn at random.
+    """
+    all = "all"
+    """
+    All of them, divided over the splits by fraction.
+    """
+    manual = "manual"
+    """
+    Chosen by a person.
+    """
+    existing = "existing"
+    """
+    Taken as found in an existing dataset, e.g. a published one.
+    """
+
+
+class FilterMode(str, Enum):
+    """
+    Whether images that meet the filters are taken or left out.
+    """
+    include = "include"
+    """
+    Take the images that meet the filters.
+    """
+    exclude = "exclude"
+    """
+    Leave out the images that meet the filters.
+    """
+
+
 class SplitStrategy(str, Enum):
     """
     How annotations were assigned to splits.
@@ -438,6 +474,7 @@ class AnnotationSet(ConfiguredBaseModel):
     omero_server: Optional[OmeroServer] = Field(default=None, description="""The OMERO server the records' omero:image:<id> URIs refer to. Required when any record has such a URI: an OMERO image ID means nothing without its server.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationSet']} })
     methodology: Methodology = Field(default=..., description="""How the annotations were made.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationSet']} })
     classes: Optional[list[AnnotationClass]] = Field(default=None, description="""The annotation classes (e.g. nucleus, cell, background).""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationSet']} })
+    selection: Optional[Selection] = Field(default=None, description="""Which images were taken from the source data for annotation, and how - the containers, the conditions on the experimental metadata, the numbers per split and why.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationSet']} })
     sampling: Optional[Sampling] = Field(default=None, description="""Which channels, planes and regions of the images were annotated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationSet']} })
     split: Optional[Split] = Field(default=None, description="""How the annotations were divided over training, validation and test.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationSet', 'AnnotationRecord']} })
     normalization: Optional[Normalization] = Field(default=None, description="""Intensity normalisation intended for model input.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationSet']} })
@@ -711,7 +748,7 @@ class PlaneSelection(ConfiguredBaseModel):
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/bioimage-annotation-schema'})
 
     mode: SelectionMode = Field(default=..., description="""How the planes were chosen.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Tool', 'PlaneSelection']} })
-    values: Optional[list[int]] = Field(default=None, description="""The indices, for mode 'specific'.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlaneSelection']} })
+    values: Optional[list[int]] = Field(default=None, description="""The indices, for mode 'specific'.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlaneSelection', 'SelectionFilter']} })
     n: Optional[int] = Field(default=None, description="""How many were drawn, for mode 'random'.""", ge=1, json_schema_extra = { "linkml_meta": {'domain_of': ['PlaneSelection']} })
 
 
@@ -727,6 +764,55 @@ class Sampling(ConfiguredBaseModel):
     z_slices: Optional[PlaneSelection] = Field(default=None, description="""Which z-slices were annotated.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Sampling']} })
     volumetric: Optional[bool] = Field(default=None, description="""True if annotations are 3D volumes rather than 2D planes.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Sampling']} })
     patches: Optional[Patches] = Field(default=None, description="""Patch size and number, if annotations cover patches.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Sampling']} })
+
+
+class Selection(ConfiguredBaseModel):
+    """
+    Which images were taken from the source data for annotation, and how. The images themselves are listed in the records; this says how they were chosen, so that the selection can be judged and repeated (with the seed of the split).
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'close_mappings': ['mifa:annotation_coverage'],
+         'from_schema': 'https://w3id.org/bioimage-annotation-schema'})
+
+    sources: Optional[list[str]] = Field(default=None, description="""Containers the images were drawn from - omero:<type>:<id> on the set's omero_server (e.g. omero:plate:12, omero:dataset:5), or the http(s) URL of an OME-Zarr plate, well or image.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Selection']} })
+    filters: Optional[list[SelectionFilter]] = Field(default=None, description="""Conditions on the experimental metadata (e.g. the key-value pairs of a well). An image meets the filters when it meets all of them.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Selection']} })
+    filter_mode: Optional[FilterMode] = Field(default=None, description="""Whether images that meet the filters are taken (include) or left out (exclude).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Selection']} })
+    strategy: Optional[SelectionStrategy] = Field(default=None, description="""How images were chosen among those that passed the filters.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Selection', 'Split']} })
+    counts: Optional[SplitCounts] = Field(default=None, description="""Number of images drawn per split, for strategy 'random'.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Selection']} })
+    fractions: Optional[SplitFractions] = Field(default=None, description="""Share of the images per split, for strategy 'all'.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Selection']} })
+    rationale: Optional[str] = Field(default=None, description="""Why these images and conditions, e.g. 'all treatments, so that the model sees every phenotype it has to segment'.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Selection', 'Split']} })
+
+
+class SelectionFilter(ConfiguredBaseModel):
+    """
+    One condition on the experimental metadata.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/bioimage-annotation-schema'})
+
+    key: str = Field(default=..., description="""Metadata key, e.g. cell_line or treatment.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SelectionFilter']} })
+    values: list[str] = Field(default=..., description="""Accepted values; the condition is met when the key has any of them.""", json_schema_extra = { "linkml_meta": {'domain_of': ['PlaneSelection', 'SelectionFilter']} })
+    level: Optional[str] = Field(default=None, description="""What the metadata are attached to, e.g. 'well' or 'image'.""", json_schema_extra = { "linkml_meta": {'domain_of': ['SelectionFilter', 'AnnotationRecord']} })
+
+
+class SplitCounts(ConfiguredBaseModel):
+    """
+    Number of images per split.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/bioimage-annotation-schema'})
+
+    training: Optional[int] = Field(default=None, description="""Images for training.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['SplitCounts', 'SplitFractions']} })
+    validation: Optional[int] = Field(default=None, description="""Images for validation.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['SplitCounts', 'SplitFractions']} })
+    test: Optional[int] = Field(default=None, description="""Images for test.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['SplitCounts', 'SplitFractions']} })
+
+
+class SplitFractions(ConfiguredBaseModel):
+    """
+    Share of the images per split, between 0 and 1.
+    """
+    linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/bioimage-annotation-schema'})
+
+    training: Optional[float] = Field(default=None, description="""Share for training.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'domain_of': ['SplitCounts', 'SplitFractions']} })
+    validation: Optional[float] = Field(default=None, description="""Share for validation.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'domain_of': ['SplitCounts', 'SplitFractions']} })
+    test: Optional[float] = Field(default=None, description="""Share for test.""", ge=0, le=1, json_schema_extra = { "linkml_meta": {'domain_of': ['SplitCounts', 'SplitFractions']} })
 
 
 class Patches(ConfiguredBaseModel):
@@ -747,9 +833,9 @@ class Split(ConfiguredBaseModel):
     """
     linkml_meta: ClassVar[LinkMLMeta] = LinkMLMeta({'from_schema': 'https://w3id.org/bioimage-annotation-schema'})
 
-    strategy: Optional[SplitStrategy] = Field(default=None, description="""How the split was decided.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Split']} })
+    strategy: Optional[SplitStrategy] = Field(default=None, description="""How the split was decided.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Selection', 'Split']} })
     unit: Optional[str] = Field(default=None, description="""Level at which data are assigned to a split; all annotations of one unit share a split. 'image' or 'well', or another level named by the tool.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Split']} })
-    rationale: Optional[str] = Field(default=None, description="""Why this unit, e.g. 'fields within a well do not overlap'.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Split']} })
+    rationale: Optional[str] = Field(default=None, description="""Why this unit, e.g. 'fields within a well do not overlap'.""", json_schema_extra = { "linkml_meta": {'domain_of': ['Selection', 'Split']} })
     stratify_by: Optional[list[str]] = Field(default=None, description="""Metadata keys the split was balanced on (e.g. cell_line, treatment).""", json_schema_extra = { "linkml_meta": {'domain_of': ['Split']} })
     seed: Optional[int] = Field(default=None, description="""Seed of the random choices, to reproduce the selection with the same tool.""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['Split']} })
 
@@ -851,7 +937,7 @@ class AnnotationRecord(ConfiguredBaseModel):
          'slot_uri': 'schema:identifier'} })
     image_uri: str = Field(default=..., description="""The source image - omero:image:<id> (on the set's omero_server), an http(s) URL of an OME-Zarr image, or another resolvable URI.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationRecord'], 'exact_mappings': ['mifa:source_image_id']} })
     image_name: Optional[str] = Field(default=None, description="""Name of the source image, for people.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationRecord']} })
-    level: Optional[int] = Field(default=None, description="""Multiscale level the coordinates refer to (0 = full resolution).""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationRecord']} })
+    level: Optional[int] = Field(default=None, description="""Multiscale level the coordinates refer to (0 = full resolution).""", ge=0, json_schema_extra = { "linkml_meta": {'domain_of': ['SelectionFilter', 'AnnotationRecord']} })
     well: Optional[str] = Field(default=None, description="""Plate well, e.g. B2.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationRecord']} })
     field: Optional[str] = Field(default=None, description="""Field (well sample) within the well.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationRecord']} })
     well_metadata: Optional[str] = Field(default=None, description="""Key-value metadata of the well as a JSON object, e.g. {\"cell_line\":\"U2OS\"}.""", json_schema_extra = { "linkml_meta": {'domain_of': ['AnnotationRecord']} })
@@ -899,6 +985,10 @@ Model.model_rebuild()
 AnnotationClass.model_rebuild()
 PlaneSelection.model_rebuild()
 Sampling.model_rebuild()
+Selection.model_rebuild()
+SelectionFilter.model_rebuild()
+SplitCounts.model_rebuild()
+SplitFractions.model_rebuild()
 Patches.model_rebuild()
 Split.model_rebuild()
 Normalization.model_rebuild()

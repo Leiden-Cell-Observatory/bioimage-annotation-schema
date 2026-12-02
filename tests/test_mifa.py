@@ -12,6 +12,7 @@ from bioimage_annotation_schema.mifa import (
     MifaNotReady,
     check_mifa,
     compose_method,
+    compose_selection,
     save_bia_package,
     save_mifa,
 )
@@ -39,6 +40,19 @@ class TestMifaDocuments:
         text = compose_method(read_set(set_folder), read_records(set_folder))
         assert "micro-sam 1.8.0" in text and "vit_b_lm" in text
         assert "1 training, 1 validation, assigned per well" in text
+
+    def test_selection_is_one_sentence_from_the_recorded_fields(self, set_folder):
+        assert compose_selection(read_set(set_folder)) == (
+            "Selection: images from omero:plate:2551, in wells where cell_line is U2OS and treatment is DMSO, nocodazole or taxol; drawn at random (6 training, 2 validation, 2 test). Control and the two treatments that change nuclear shape most, so the model sees every phenotype it has to segment.")
+
+    def test_selection_reaches_annotation_coverage(self, set_folder, tmp_path):
+        paths = save_mifa(read_set(set_folder), read_records(set_folder), tmp_path)
+        coverage = yaml.safe_load(paths["annotations"].read_text())["annotation_coverage"]
+        assert coverage.startswith("all objects in the annotated regions. Selection: images from")
+
+    def test_a_set_without_selection_writes_none(self, set_folder):
+        annotation_set = read_set(set_folder).model_copy(update={"selection": None})
+        assert compose_selection(annotation_set) is None
 
     @pytest.mark.parametrize("key,target", [("study", "Study"), ("annotations", "Annotations"),
                                             ("version", "Version")])

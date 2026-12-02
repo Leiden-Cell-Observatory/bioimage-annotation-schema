@@ -56,6 +56,15 @@ classes:
   - name: nucleus
     ontology_term: http://purl.obolibrary.org/obo/GO_0005634
     color: "#0FA3B1"
+selection:
+  sources: ["omero:plate:2551"]
+  filters:
+    - { key: cell_line, values: [U2OS], level: well }
+    - { key: treatment, values: [DMSO, nocodazole, taxol], level: well }
+  filter_mode: include
+  strategy: random
+  counts: { training: 6, validation: 2, test: 2 }
+  rationale: Control and the two treatments that change nuclear shape most, so the model sees every phenotype it has to segment.
 sampling:
   label_channel: 0
   input_channels: [1]

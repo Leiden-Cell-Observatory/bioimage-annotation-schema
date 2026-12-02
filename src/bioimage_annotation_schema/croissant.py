@@ -45,6 +45,7 @@ from .mifa import (
     compose_method,
     compose_normalization,
     compose_overview,
+    compose_selection,
     compose_split,
 )
 
@@ -119,6 +120,7 @@ _CARRIED = (
     "ai_models_trained",
     "study",
     "methodology",
+    "selection",
     "sampling",
     "split",
     "normalization",
@@ -405,6 +407,7 @@ def _dataset(annotation_set: AnnotationSet) -> Node:
             for tool in meth.tools or []
             if tool.model
         ],
+        "rai:dataCollection": compose_selection(annotation_set),
         "rai:dataAnnotationAnalysis": [meth.confidence_level],
         "rai:dataPreprocessingProtocol": [compose_normalization(annotation_set)],
     }
