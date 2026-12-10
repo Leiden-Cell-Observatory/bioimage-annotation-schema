@@ -4,7 +4,7 @@ Versions follow semantic versioning. While the major version is 0, a minor relea
 (0.x) may change or remove fields; a patch release (0.x.y) only adds optional fields,
 fixes descriptions or loosens constraints.
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-10)
 
 - `selection`: which images were taken from the source data and how - source
   containers, filters on the experimental metadata (include or exclude), strategy,

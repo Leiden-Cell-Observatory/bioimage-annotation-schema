@@ -1,5 +1,13 @@
 name: CI
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -16,3 +24,41 @@ jobs:
       - run: pixi run test
       - name: Documentation builds
         run: pixi run -e docs docs-build
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build sdist and wheel
+        run: pipx run build
+      - name: Check metadata and contents
+        run: |
+          pipx run twine check --strict dist/*
+          python3 -m zipfile -l dist/*.whl | tee wheel-contents.txt
+          grep -q "bioimage_annotation_schema/py.typed" wheel-contents.txt
+          grep -q "bioimage_annotation_schema/schema/bioimage_annotation_schema.yaml" wheel-contents.txt
+          grep -q "bioimage_annotation_schema/schema/0.1/annotation-set.schema.json" wheel-contents.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  # A published GitHub release uploads to PyPI by trusted publishing (no token):
+  # PyPI trusts this repository, this workflow file and the `release` environment.
+  publish:
+    needs: build
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    environment: release
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          print-hash: true

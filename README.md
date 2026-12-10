@@ -40,6 +40,7 @@ through reading, breaking, building and exporting a set.
 ## Use
 
 ```bash
+pip install bioimage-annotation-schema
 bas validate my-set/             # check both documents
 bas validate --mifa my-set/      # also list what MIFA still needs (funding, keywords, …)
 bas ro-crate my-set/             # write my-set/ro-crate-metadata.json
