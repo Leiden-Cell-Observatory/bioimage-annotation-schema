@@ -3,6 +3,15 @@ message: If you use this schema, please cite it as below.
 title: Bioimage Annotation Schema
 type: dataset
 version: 0.1.0
+date-released: "2026-12-10"
+doi: 10.5281/zenodo.25049418
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25049418
+    description: All versions (resolves to the latest)
+  - type: doi
+    value: 10.5281/zenodo.25049419
+    description: Version 0.1.0
 license: CC-BY-4.0
 repository-code: https://github.com/Leiden-Cell-Observatory/bioimage-annotation-schema
 authors:
