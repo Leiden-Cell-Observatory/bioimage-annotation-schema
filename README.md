@@ -1,5 +1,8 @@
 # Bioimage Annotation Schema
 
+[![PyPI](https://img.shields.io/pypi/v/bioimage-annotation-schema)](https://pypi.org/project/bioimage-annotation-schema/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25049418.svg)](https://doi.org/10.5281/zenodo.25049418)
+
 An open schema for sets of image annotations made to train or evaluate AI models:
 what was annotated, which images were selected from the experiment and why, how, by
 whom, how the annotations are split, and one record per annotation.
@@ -116,6 +119,13 @@ pixi run -e docs docs-build   # documentation, built strictly (also in CI)
 ## Implementations
 
 - [omero-annotate-ai](https://github.com/Leiden-Cell-Observatory/omero_annotate_ai): annotation of OMERO and OME-Zarr images with micro-SAM and Cellpose (export in progress).
+
+## Cite
+
+Each release is archived on Zenodo. Cite the version you used; version 0.1.0 is
+[10.5281/zenodo.25049419](https://doi.org/10.5281/zenodo.25049419).
+[10.5281/zenodo.25049418](https://doi.org/10.5281/zenodo.25049418) stands for all versions and
+resolves to the latest. See also [`CITATION.cff`](CITATION.cff).
 
 ## License
 
