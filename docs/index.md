@@ -46,7 +46,7 @@ annotation_output/…          # masks (mask_file)
 ## Validate and export
 
 ```bash
-pip install "git+https://github.com/Leiden-Cell-Observatory/bioimage-annotation-schema"
+pip install bioimage-annotation-schema
 bas validate my-set/             # check both documents
 bas validate --mifa my-set/      # also list what MIFA still needs
 bas ro-crate my-set/             # write my-set/ro-crate-metadata.json

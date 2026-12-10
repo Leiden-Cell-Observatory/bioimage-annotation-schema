@@ -1,5 +1,5 @@
 [build-system]
-requires = ["hatchling"]
+requires = ["hatchling>=1.27"]
 build-backend = "hatchling.build"
 
 [project]
@@ -8,11 +8,31 @@ version = "0.1.0"
 description = "Bioimage Annotation Schema: FAIR metadata for image annotations used to train AI models (LinkML, JSON Schema, Pydantic)."
 readme = "README.md"
 license = "CC-BY-4.0"
+license-files = ["LICENSE"]
+authors = [{ name = "Maarten Paul" }]
+keywords = ["bioimage", "annotation", "FAIR", "training data", "MIFA", "LinkML"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Science/Research",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Bio-Informatics",
+    "Topic :: Scientific/Engineering :: Image Processing",
+    "Typing :: Typed",
+]
 requires-python = ">=3.10"
 dependencies = ["pydantic>=2", "pyyaml", "jsonschema"]
+
+[project.urls]
+Homepage = "https://github.com/Leiden-Cell-Observatory/bioimage-annotation-schema"
+Documentation = "https://wiki.cellobservatory.nl/bioimage-annotation-schema/"
+Changelog = "https://github.com/Leiden-Cell-Observatory/bioimage-annotation-schema/blob/main/CHANGELOG.md"
+Issues = "https://github.com/Leiden-Cell-Observatory/bioimage-annotation-schema/issues"
 
 [project.scripts]
 bas = "bioimage_annotation_schema.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/bioimage_annotation_schema"]
+
+[tool.hatch.build.targets.sdist]
+include = ["src", "tests", "examples", "README.md", "LICENSE", "CHANGELOG.md", "CITATION.cff"]
