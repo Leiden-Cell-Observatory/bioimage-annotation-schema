@@ -485,7 +485,12 @@ def build_croissant(
             "key": {"@id": "splits/name"},
             "field": [
                 {"@type": "cr:Field", "@id": "splits/name", "dataType": "sc:Text"},
-                {"@type": "cr:Field", "@id": "splits/url", "dataType": "sc:URL"},
+                # sc:URL is the atomic type; cr:Split follows the example in the specification
+                {
+                    "@type": "cr:Field",
+                    "@id": "splits/url",
+                    "dataType": ["sc:URL", "cr:Split"],
+                },
             ],
             "data": [{"splits/name": name, "splits/url": url} for name, url in _SPLITS.items()],
         },
