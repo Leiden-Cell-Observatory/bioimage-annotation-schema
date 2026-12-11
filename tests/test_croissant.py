@@ -117,6 +117,7 @@ class TestCroissant:
         splits = record_sets["splits"]
         assert splits["dataType"] == "cr:Split"
         assert splits["key"] == {"@id": "splits/name"}
+        assert _by_id(splits["field"])["splits/url"]["dataType"] == ["sc:URL", "cr:Split"]
         assert {"splits/name": "validation", "splits/url": "cr:ValidationSplit"} in splits["data"]
         split = _by_id(record_sets["annotations"]["field"])["annotations/split"]
         assert split["references"] == {"field": {"@id": "splits/name"}}
