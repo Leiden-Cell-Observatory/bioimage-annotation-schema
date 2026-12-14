@@ -127,6 +127,12 @@ Each release is archived on Zenodo. Cite the version you used; version 0.1.0 is
 [10.5281/zenodo.25049418](https://doi.org/10.5281/zenodo.25049418) stands for all versions and
 resolves to the latest. See also [`CITATION.cff`](CITATION.cff).
 
+## Acknowledgements
+
+Part of the work has been enabled by the [NL-BioImaging](https://github.com/NL-BioImaging)
+infrastructure sponsored by NWO National Roadmap for Large-Scale Research Infrastructure
+(NWO 184.036.012; https://doi.org/10.61686/WEVNV54215).
+
 ## License
 
 Schema and documentation: [CC-BY-4.0](LICENSE).
